@@ -1,25 +1,21 @@
-# Smart Wearable Firmware & Sensor Simulator (Embedded C)
+# ESP32 + MPU6050 Wearable Motion & Alert Firmware
 
-## 📌 Overview
-An end-to-end **Embedded C Firmware Engine** designed for smart wearable devices (such as fitness bands and health trackers). This software emulates multi-axis accelerometer motion patterns and optical pulse (PPG) sensor readings, processing raw signal data using real-time DSP algorithms.
+Real-time wearable motion monitoring firmware built and verified in **Wokwi** using an **ESP32** microcontroller, an **MPU6050** 6-axis IMU over **I2C**, and a 3-sample Moving Average DSP filter.
 
----
+## Key Features
+- **I2C Register-Level Acquisition:** Non-blocking 100 Hz (`millis()`) sampling from MPU6050 slave address `0x68` (power wake-up `0x6B`, accelerometer burst read from `0x3B`).
+- **Digital Signal Processing:** 3-sample Moving Average filter on g-force magnitude (`raw / 16384.0`) to suppress brief motion spikes.
+- **Fall / Impact Alert:** Triggers an alert LED on `GPIO 2` when filtered acceleration exceeds `1.80 g`, with live execution profiling via `micros()`.
 
-## 🛠 Key Features
-- **Hardware Emulation:** Simulates 3-axis accelerometer dynamics (m/s²) and heart rate metrics (BPM) without physical sensors.
-- **Peak-Detection Step Counter:** Implements threshold logic to detect vertical acceleration spikes (>10.3 m/s²) representing footsteps.
-- **Efficient Memory Footprint:** Uses single-precision floating-point arithmetic (`float`) suitable for low-power microcontrollers (STM32 / ESP32 / ATmega).
+## Virtual Wiring (Wokwi)
+| MPU6050 / LED Pin | ESP32 Pin |
+| :--- | :--- |
+| `VCC` | `3V3` |
+| `GND` | `GND` |
+| `SDA` | `GPIO 21` |
+| `SCL` | `GPIO 22` |
+| Alert LED (`+` via 220Ω) | `GPIO 2` |
 
----
-
-## 📊 Sample Output
-```text
-===========================================
-   WEARABLE FIRMWARE EMULATOR (PURE C)    
-===========================================
-
-[Cycle 01] Accel Z: 9.97 m/s^2 | Heart Rate: 72 bpm | Total Steps: 0
-[Cycle 04] Accel Z: 10.38 m/s^2 | Heart Rate: 75 bpm | Total Steps: 1
-[Cycle 10] Accel Z: 10.54 m/s^2 | Heart Rate: 79 bpm | Total Steps: 7
-
-[SYS] Simulation Complete. Total detected steps: 7
+## Files
+- `sketch.ino` — ESP32 firmware with I2C driver, Moving Average DSP, and alert logic
+- `diagram.json` — Wokwi virtual circuit configuration
